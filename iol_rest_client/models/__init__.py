@@ -80,6 +80,7 @@ from .orders import (
     OrderSettlementTerm,
     RegulatoryFees,
 )
+from .repos import CancelRepoResponse, CreateRepoResponse, RepoFeeEstimate
 
 __all__ = [
     "APIErrorPayload",
@@ -94,9 +95,11 @@ __all__ = [
     "AssetType",
     "BalanceTerms",
     "CancelOrderResponse",
+    "CancelRepoResponse",
     "Country",
     "CountryFilter",
     "CreateOrderResponse",
+    "CreateRepoResponse",
     "Currency",
     "CurrencyBalance",
     "CurrencyCashFlow",
@@ -140,6 +143,7 @@ __all__ = [
     "QuoteVolume",
     "RegulatoryFees",
     "RepoBookSide",
+    "RepoFeeEstimate",
     "RepoPriceType",
     "RepoQuote",
     "RepoTerm",
