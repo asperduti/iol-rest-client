@@ -1,123 +1,144 @@
-<!-- PROJECT SHIELDS -->
-<!--
-*** I'm using markdown "reference style" links for readability.
-*** Reference links are enclosed in brackets [ ] instead of parentheses ( ).
-*** See the bottom of this document for the declaration of the reference variables
-*** for contributors-url, forks-url, etc. This is an optional, concise syntax you may use.
-*** https://www.markdownguide.org/basic-syntax/#reference-style-links
--->
-[![Contributors][contributors-shield]][contributors-url]
-[![Forks][forks-shield]][forks-url]
-[![Stargazers][stars-shield]][stars-url]
-[![Issues][issues-shield]][issues-url]
-[![MIT License][license-shield]][license-url]
-[![LinkedIn][linkedin-shield]][linkedin-url]
+# IOL Python REST Client (`iol-rest-client`)
 
+[![CI](https://github.com/asperduti/iol-rest-client/actions/workflows/ci.yml/badge.svg)](https://github.com/asperduti/iol-rest-client/actions/workflows/ci.yml)
+[![MIT License](https://img.shields.io/github/license/asperduti/iol-rest-client.svg?style=flat-square)](https://github.com/asperduti/iol-rest-client/blob/master/LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg?style=flat-square)](https://www.python.org/)
 
+Production-ready, strictly typed **sync & async** Python client for the [IOL Inversiones API v1.0.0](https://api.iolinversiones.com/#description/introduction) (`https://api.iolinversiones.com`, OpenAPI `3.1.2`).
 
-<!-- PROJECT LOGO -->
-<br />
-<p align="center">
-  <a href="https://github.com/asperduti/iol-rest-client">
-    <img src="images/logo.png" alt="Logo" width="80" height="80">
-  </a>
+## Features
 
-  <h3 align="center">IoL Python REST Client</h3>
+- **Complete API coverage (35 / 35 endpoints)** across all 9 domains: Health, Auth, Accounts, Orders, Market Data, Assets, Repos (Cauciones), Mutual Funds (FCI), and Watchlists.
+- **Sync & Async clients** (`IOLClient` and `AsyncIOLClient`) built on `httpx` with connection pooling and context managers.
+- **Strict Pydantic v2 models** (`extra="allow"` for forward compatibility) and PEP 561 `py.typed` support.
+- **Concurrency-safe JWT lifecycle**: lazy login (`POST /auth/token`), proactive refresh before `expires_at`, automatic `refresh_token` -> `password` fallback, single non-recursive `401` retry, and lock-protected refresh (`threading.Lock` / `asyncio.Lock`).
+- **Automatic UUID v4 `X-Idempotency-Key` headers** on financial write endpoints (`orders.create`, `repos.create`, `mutual_funds.subscribe`, `mutual_funds.redeem`) with optional caller override.
+- **Safe retries & backoff**: exponential backoff + jitter + `Retry-After` handling on `429`/`502`/`503`/`504` and network errors — strictly limited to idempotent requests.
+- **Typed exception hierarchy** (`IOLAPIError`, `IOLAuthenticationError`, `IOLValidationError`, `IOLNotFoundError`, `IOLConflictError`, `IOLRateLimitError`, `IOLServerError`, `IOLTimeoutError`, `IOLNetworkError`) preserving `status_code`, `error_code`, `details`, and `trace_id`.
 
-  <p align="center">
-    Python REST client to interact with InvertirOnline REST API. 
-    <br />
-    <a href="https://github.com/asperduti/iol-rest-client"><strong>Explore the docs »</strong></a>
-    <br />
-    <br />
-    <a href="https://github.com/asperduti/iol-rest-client">View Demo</a>
-    ·
-    <a href="https://github.com/asperduti/iol-rest-client/issues">Report Bug</a>
-    ·
-    <a href="https://github.com/asperduti/iol-rest-client/issues">Request Feature</a>
-  </p>
-</p>
+## Installation
 
-
-
-<!-- TABLE OF CONTENTS -->
-## Table of Contents
-
-- [Table of Contents](#table-of-contents)
-- [About The Project](#about-the-project)
-- [Getting Started](#getting-started)
-  - [Installation](#installation)
-- [Usage](#usage)
-- [Roadmap](#roadmap)
-- [Contributing](#contributing)
-
-
-
-<!-- ABOUT THE PROJECT -->
-## About The Project
-
-Python REST client to interact with [InvertirOnline REST API](https://api.invertironline.com/). 
-
-<!-- GETTING STARTED -->
-## Getting Started
-
-### Installation
- 
-1. Install the package from GitHub
-```sh
-$ pip install git+git://github.com/asperduti/iol-rest-client.git#egg=iol_rest_client
+```bash
+pip install git+https://github.com/asperduti/iol-rest-client.git
 ```
 
-<!-- USAGE EXAMPLES -->
-## Usage
+For local development:
 
-It's really simple to use, this is an example:
+```bash
+git clone https://github.com/asperduti/iol-rest-client.git
+cd iol-rest-client
+pip install -e ".[dev]"
+```
+
+## Quickstart
+
+### Synchronous (`IOLClient`)
 
 ```python
-from iol_rest_client import RestClient
+import os
+from datetime import date
+from iol_rest_client import Country, IOLClient, Market, MarketDataTerm, OrderSide, OrderType
 
-client = RestClient(username="YOUR_USERNAME", password="YOUR_PASSWORD")
+with IOLClient(
+    username=os.environ["IOL_USERNAME"],
+    password=os.environ["IOL_PASSWORD"],
+) as client:
+    # Public health check (works even without credentials)
+    health = client.health.check()
+    print(f"API status: {health.status} (v{health.version})")
 
-print(client.get_estado_cuenta())
-print(client.get_operaciones())
+    # Balances & portfolio positions
+    balances = client.accounts.get_balances(Country.AR)
+    print(f"ARS available T0: {balances.ars.available.t0 if balances.ars else 0}")
+    print(f"USD available T0: {balances.usd.available.t0}")
+
+    # Real-time quote
+    quote = client.market_data.get_quote("GGAL", Market.BCBA, MarketDataTerm.T1)
+    print(f"GGAL last: {quote.prices.current}")
+
+    # Estimate before placing an order
+    estimate = client.orders.estimate(
+        symbol="GGAL",
+        market_id=Market.BCBA,
+        side=OrderSide.BUY,
+        order_type=OrderType.LIMIT,
+        quantity=10,
+        limit_price=quote.prices.current,
+        due_date=date.today(),
+    )
+    print(f"Estimated commission: {estimate.commission.value} {estimate.commission.currency}")
 ```
 
-_For more examples, please refer to [examples](https://github.com/asperduti/iol-rest-client/tree/master/examples)_
+### Asynchronous (`AsyncIOLClient`)
+
+```python
+import asyncio
+import os
+from iol_rest_client import AsyncIOLClient, Market, MarketDataTerm
 
 
-<!-- ROADMAP -->
-## Roadmap
-
-See the [open issues](https://github.com/asperduti/iol-rest-client/issues) for a list of proposed features (and known issues).
-
-
-<!-- CONTRIBUTING -->
-## Contributing
-
-Contributions are what make the open source community such an amazing place to be learn, inspire, and create. Any contributions you make are **greatly appreciated**.
-
-1. Fork the Project
-2. Create your Feature Branch (`git checkout -b feature/AmazingFeature`)
-3. Commit your Changes (`git commit -m 'Add some AmazingFeature'`)
-4. Push to the Branch (`git push origin feature/AmazingFeature`)
-5. Open a Pull Request
+async def main() -> None:
+    async with AsyncIOLClient(
+        username=os.environ["IOL_USERNAME"],
+        password=os.environ["IOL_PASSWORD"],
+    ) as client:
+        ggal, ypfd, pamp = await asyncio.gather(
+            client.market_data.get_quote("GGAL", Market.BCBA, MarketDataTerm.T1),
+            client.market_data.get_quote("YPFD", Market.BCBA, MarketDataTerm.T1),
+            client.market_data.get_quote("PAMP", Market.BCBA, MarketDataTerm.T1),
+        )
+        for q in (ggal, ypfd, pamp):
+            print(f"{q.symbol}: {q.prices.current} ({q.change.percent:+.2f}%)")
 
 
-> **Disclaimer**<a name="disclaimer" />: Please Note that this is a research project. I am by no means responsible for any usage of this tool. Use on your own behalf. I'm also not responsible if your accounts get banned due to extensive use of this tool.
+asyncio.run(main())
+```
 
+### Error Handling & Trace IDs
 
-<!-- MARKDOWN LINKS & IMAGES -->
-<!-- https://www.markdownguide.org/basic-syntax/#reference-style-links -->
-[contributors-shield]: https://img.shields.io/github/contributors/asperduti/iol-rest-client.svg?style=flat-square
-[contributors-url]: https://github.com/asperduti/iol-rest-client/graphs/contributors
-[forks-shield]: https://img.shields.io/github/forks/asperduti/iol-rest-client.svg?style=flat-square
-[forks-url]: https://github.com/asperduti/iol-rest-client/network/members
-[stars-shield]: https://img.shields.io/github/stars/asperduti/iol-rest-client.svg?style=flat-square
-[stars-url]: https://github.com/asperduti/iol-rest-client/stargazers
-[issues-shield]: https://img.shields.io/github/issues/asperduti/iol-rest-client.svg?style=flat-square
-[issues-url]: https://github.com/asperduti/iol-rest-client/issues
-[license-shield]: https://img.shields.io/github/license/asperduti/iol-rest-client.svg?style=flat-square
-[license-url]: https://github.com/asperduti/iol-rest-client/blob/master/LICENSE
-[linkedin-shield]: https://img.shields.io/badge/-LinkedIn-black.svg?style=flat-square&logo=linkedin&colorB=555
-[linkedin-url]: https://linkedin.com/in/arielsperduti
-[product-screenshot]: images/screenshot.png
+```python
+from iol_rest_client import IOLAuthenticationError, IOLClient, IOLRateLimitError, IOLValidationError
+
+with IOLClient(username="...", password="...") as client:
+    try:
+        client.orders.cancel("non-existent-id")
+    except IOLAuthenticationError as err:
+        print(f"Auth failed: {err.message} (trace_id={err.trace_id})")
+    except IOLValidationError as err:
+        print(f"Validation error [{err.error_code}]: {err.details} (trace_id={err.trace_id})")
+    except IOLRateLimitError as err:
+        print(f"Rate limited; retry after {err.retry_after}s (trace_id={err.trace_id})")
+```
+
+## API Reference (All 35 Endpoints)
+
+| Domain | Client Namespace | Methods |
+| :--- | :--- | :--- |
+| **Estado** | `client.health` | `check()` |
+| **Autenticación** | `client` | `authenticate(force_password=False)` *(also handled automatically)* |
+| **Cuentas** | `client.accounts` | `get_balances`, `get_positions`, `get_activities`, `get_operations`, `get_portfolio_history` |
+| **Órdenes** | `client.orders` | `create`, `estimate`, `cancel` |
+| **Datos de Mercado** | `client.market_data` | `get_quote`, `get_depth`, `screener`, `get_options`, `get_repo_terms`, `get_repo_quotes`, `get_bars` |
+| **Assets** | `client.assets` | `get`, `get_types`, `get_panels` |
+| **Cauciones** | `client.repos` | `estimate`, `create`, `cancel` |
+| **FCI** | `client.mutual_funds` | `subscribe`, `validate_subscription`, `redeem`, `validate_redemption`, `cancel` |
+| **Watchlists** | `client.watchlists` | `create`, `list`, `get`, `rename`, `delete`, `add_item`, `remove_item` |
+
+More runnable scripts are available in [`examples/`](./examples).
+
+## Development
+
+```bash
+ruff check .
+ruff format --check .
+mypy iol_rest_client
+pytest --cov=iol_rest_client
+```
+
+## Disclaimer
+
+Use this client at your own risk. Verify all order, repo, and mutual fund parameters carefully before submitting live financial operations.
+
+## License
+
+MIT — see [LICENSE](./LICENSE).
