@@ -51,6 +51,14 @@ from .common import (
     format_date,
 )
 from .health import HealthStatus
+from .orders import (
+    CancelOrderResponse,
+    CreateOrderResponse,
+    MonetaryAmount,
+    OrderEstimate,
+    OrderSettlementTerm,
+    RegulatoryFees,
+)
 
 __all__ = [
     "APIErrorPayload",
@@ -61,8 +69,10 @@ __all__ = [
     "ActivityFees",
     "ActivityState",
     "BalanceTerms",
+    "CancelOrderResponse",
     "Country",
     "CountryFilter",
+    "CreateOrderResponse",
     "Currency",
     "CurrencyBalance",
     "CurrencyCashFlow",
@@ -72,12 +82,15 @@ __all__ = [
     "IOLBaseModel",
     "Market",
     "MarketDataTerm",
+    "MonetaryAmount",
     "MovementType",
     "OperationAmounts",
     "OperationAssetType",
     "OperationMessage",
     "OperationSpecie",
     "OperationState",
+    "OrderEstimate",
+    "OrderSettlementTerm",
     "OrderSide",
     "OrderType",
     "PortfolioCashFlow",
@@ -91,6 +104,7 @@ __all__ = [
     "PositionInstrument",
     "PositionMarketValue",
     "PositionProfitLoss",
+    "RegulatoryFees",
     "RepoPriceType",
     "ResponseMeta",
     "SettlementTerm",
