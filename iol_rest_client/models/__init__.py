@@ -28,6 +28,7 @@ from .accounts import (
     TradingOperation,
     TransactionType,
 )
+from .assets import AssetDetails, AssetTradingInfo, AssetType, TradingPanel
 from .auth import TokenData
 from .common import (
     APIErrorPayload,
@@ -68,6 +69,9 @@ __all__ = [
     "AccountPositions",
     "ActivityFees",
     "ActivityState",
+    "AssetDetails",
+    "AssetTradingInfo",
+    "AssetType",
     "BalanceTerms",
     "CancelOrderResponse",
     "Country",
@@ -111,6 +115,7 @@ __all__ = [
     "StrEnum",
     "TokenData",
     "TradingOperation",
+    "TradingPanel",
     "TransactionType",
     "ValuationCurrency",
     "format_date",
