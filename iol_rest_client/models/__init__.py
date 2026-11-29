@@ -86,6 +86,16 @@ from .orders import (
     RegulatoryFees,
 )
 from .repos import CancelRepoResponse, CreateRepoResponse, RepoFeeEstimate
+from .watchlists import (
+    AddWatchlistItemResponse,
+    DeleteWatchlistResponse,
+    RemoveWatchlistItemResponse,
+    RenameWatchlistResponse,
+    Watchlist,
+    WatchlistItem,
+    WatchlistItemInput,
+    WatchlistItemQuote,
+)
 
 __all__ = [
     "APIErrorPayload",
@@ -95,6 +105,7 @@ __all__ = [
     "AccountPositions",
     "ActivityFees",
     "ActivityState",
+    "AddWatchlistItemResponse",
     "AssetDetails",
     "AssetTradingInfo",
     "AssetType",
@@ -111,6 +122,7 @@ __all__ = [
     "CurrencyCashFlow",
     "CurrencyFilter",
     "DateLike",
+    "DeleteWatchlistResponse",
     "HealthStatus",
     "IOLBaseModel",
     "Market",
@@ -150,6 +162,8 @@ __all__ = [
     "QuotePrices",
     "QuoteVolume",
     "RegulatoryFees",
+    "RemoveWatchlistItemResponse",
+    "RenameWatchlistResponse",
     "RepoBookSide",
     "RepoFeeEstimate",
     "RepoPriceType",
@@ -168,5 +182,9 @@ __all__ = [
     "TradingPanel",
     "TransactionType",
     "ValuationCurrency",
+    "Watchlist",
+    "WatchlistItem",
+    "WatchlistItemInput",
+    "WatchlistItemQuote",
     "format_date",
 ]

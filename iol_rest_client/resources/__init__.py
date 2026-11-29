@@ -8,6 +8,7 @@ from .market_data import AsyncMarketDataResource, MarketDataResource
 from .mutual_funds import AsyncMutualFundsResource, MutualFundsResource
 from .orders import AsyncOrdersResource, OrdersResource
 from .repos import AsyncReposResource, ReposResource
+from .watchlists import AsyncWatchlistsResource, WatchlistsResource
 
 __all__ = [
     "AccountsResource",
@@ -20,10 +21,12 @@ __all__ = [
     "AsyncOrdersResource",
     "AsyncReposResource",
     "AsyncResource",
+    "AsyncWatchlistsResource",
     "HealthResource",
     "MarketDataResource",
     "MutualFundsResource",
     "OrdersResource",
     "ReposResource",
     "SyncResource",
+    "WatchlistsResource",
 ]

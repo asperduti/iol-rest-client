@@ -24,6 +24,7 @@ from .resources.market_data import AsyncMarketDataResource, MarketDataResource
 from .resources.mutual_funds import AsyncMutualFundsResource, MutualFundsResource
 from .resources.orders import AsyncOrdersResource, OrdersResource
 from .resources.repos import AsyncReposResource, ReposResource
+from .resources.watchlists import AsyncWatchlistsResource, WatchlistsResource
 from .transport import AsyncTransport, SyncTransport
 
 
@@ -99,6 +100,7 @@ class IOLClient:
         self.market_data = MarketDataResource(self._transport)
         self.repos = ReposResource(self._transport)
         self.mutual_funds = MutualFundsResource(self._transport)
+        self.watchlists = WatchlistsResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:
@@ -183,6 +185,7 @@ class AsyncIOLClient:
         self.market_data = AsyncMarketDataResource(self._transport)
         self.repos = AsyncReposResource(self._transport)
         self.mutual_funds = AsyncMutualFundsResource(self._transport)
+        self.watchlists = AsyncWatchlistsResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:
