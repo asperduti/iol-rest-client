@@ -22,6 +22,7 @@ from .common import (
     ValuationCurrency,
     format_date,
 )
+from .health import HealthStatus
 
 __all__ = [
     "APIErrorPayload",
@@ -31,6 +32,7 @@ __all__ = [
     "Currency",
     "CurrencyFilter",
     "DateLike",
+    "HealthStatus",
     "IOLBaseModel",
     "Market",
     "MarketDataTerm",
