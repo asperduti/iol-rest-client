@@ -20,6 +20,7 @@ from .models.common import ResponseMeta
 from .resources.accounts import AccountsResource, AsyncAccountsResource
 from .resources.assets import AssetsResource, AsyncAssetsResource
 from .resources.health import AsyncHealthResource, HealthResource
+from .resources.market_data import AsyncMarketDataResource, MarketDataResource
 from .resources.orders import AsyncOrdersResource, OrdersResource
 from .transport import AsyncTransport, SyncTransport
 
@@ -93,6 +94,7 @@ class IOLClient:
         self.accounts = AccountsResource(self._transport)
         self.orders = OrdersResource(self._transport)
         self.assets = AssetsResource(self._transport)
+        self.market_data = MarketDataResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:
@@ -174,6 +176,7 @@ class AsyncIOLClient:
         self.accounts = AsyncAccountsResource(self._transport)
         self.orders = AsyncOrdersResource(self._transport)
         self.assets = AsyncAssetsResource(self._transport)
+        self.market_data = AsyncMarketDataResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:
