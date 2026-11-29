@@ -17,6 +17,7 @@ from .config import (
 )
 from .models.auth import TokenData
 from .models.common import ResponseMeta
+from .resources.accounts import AccountsResource, AsyncAccountsResource
 from .resources.health import AsyncHealthResource, HealthResource
 from .transport import AsyncTransport, SyncTransport
 
@@ -87,6 +88,7 @@ class IOLClient:
             http_client=http_client,
         )
         self.health = HealthResource(self._transport)
+        self.accounts = AccountsResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:
@@ -165,6 +167,7 @@ class AsyncIOLClient:
             http_client=http_client,
         )
         self.health = AsyncHealthResource(self._transport)
+        self.accounts = AsyncAccountsResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:
