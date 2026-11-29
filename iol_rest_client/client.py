@@ -21,6 +21,7 @@ from .resources.accounts import AccountsResource, AsyncAccountsResource
 from .resources.assets import AssetsResource, AsyncAssetsResource
 from .resources.health import AsyncHealthResource, HealthResource
 from .resources.market_data import AsyncMarketDataResource, MarketDataResource
+from .resources.mutual_funds import AsyncMutualFundsResource, MutualFundsResource
 from .resources.orders import AsyncOrdersResource, OrdersResource
 from .resources.repos import AsyncReposResource, ReposResource
 from .transport import AsyncTransport, SyncTransport
@@ -97,6 +98,7 @@ class IOLClient:
         self.assets = AssetsResource(self._transport)
         self.market_data = MarketDataResource(self._transport)
         self.repos = ReposResource(self._transport)
+        self.mutual_funds = MutualFundsResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:
@@ -180,6 +182,7 @@ class AsyncIOLClient:
         self.assets = AsyncAssetsResource(self._transport)
         self.market_data = AsyncMarketDataResource(self._transport)
         self.repos = AsyncReposResource(self._transport)
+        self.mutual_funds = AsyncMutualFundsResource(self._transport)
 
     @property
     def config(self) -> ClientConfig:

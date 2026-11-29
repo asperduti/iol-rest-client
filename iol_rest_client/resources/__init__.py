@@ -5,6 +5,7 @@ from .accounts import AccountsResource, AsyncAccountsResource
 from .assets import AssetsResource, AsyncAssetsResource
 from .health import AsyncHealthResource, HealthResource
 from .market_data import AsyncMarketDataResource, MarketDataResource
+from .mutual_funds import AsyncMutualFundsResource, MutualFundsResource
 from .orders import AsyncOrdersResource, OrdersResource
 from .repos import AsyncReposResource, ReposResource
 
@@ -15,11 +16,13 @@ __all__ = [
     "AsyncAssetsResource",
     "AsyncHealthResource",
     "AsyncMarketDataResource",
+    "AsyncMutualFundsResource",
     "AsyncOrdersResource",
     "AsyncReposResource",
     "AsyncResource",
     "HealthResource",
     "MarketDataResource",
+    "MutualFundsResource",
     "OrdersResource",
     "ReposResource",
     "SyncResource",

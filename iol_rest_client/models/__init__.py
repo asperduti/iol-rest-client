@@ -72,6 +72,11 @@ from .market_data import (
     TopOfBook,
     TopOfBookSide,
 )
+from .mutual_funds import (
+    CancelMutualFundResponse,
+    MutualFundTransactionResponse,
+    MutualFundValidationResponse,
+)
 from .orders import (
     CancelOrderResponse,
     CreateOrderResponse,
@@ -94,6 +99,7 @@ __all__ = [
     "AssetTradingInfo",
     "AssetType",
     "BalanceTerms",
+    "CancelMutualFundResponse",
     "CancelOrderResponse",
     "CancelRepoResponse",
     "Country",
@@ -114,6 +120,8 @@ __all__ = [
     "MarketQuote",
     "MonetaryAmount",
     "MovementType",
+    "MutualFundTransactionResponse",
+    "MutualFundValidationResponse",
     "OHLCVBar",
     "OperationAmounts",
     "OperationAssetType",
